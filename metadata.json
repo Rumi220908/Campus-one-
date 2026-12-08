@@ -1,0 +1,6 @@
+{
+  "name": "CampusOne",
+  "description": "The operations nervous system of a campus — QR asset passports, AI issue triage, verified maintenance rewards, and operational blindspot analytics.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
