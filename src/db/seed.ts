@@ -796,7 +796,10 @@ export async function seedDemoData(): Promise<void> {
         createdAt: hoursAgo(0.2),
       },
     ]);
-  })();
+  })().catch((err) => {
+    seedPromise = null;
+    throw err;
+  });
   return seedPromise;
 }
 

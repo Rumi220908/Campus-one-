@@ -19,6 +19,7 @@ import {
   computeEffectiveDailyCap,
   evaluateVerificationEligibility,
 } from '../../src/server/services/rewardService.ts';
+import { isValidPostgresUrl } from '../../src/db/index.ts';
 import { ruleBasedTriage } from '../../src/server/services/triageService.ts';
 import { detectImageMagicBytes } from '../../src/server/services/uploadService.ts';
 
@@ -210,5 +211,18 @@ describe('uploadService magic-byte validation & password hashing', () => {
     const hash = await hashPassword('CampusSecret123!');
     expect(await verifyPassword('CampusSecret123!', hash)).toBe(true);
     expect(await verifyPassword('WrongPass', hash)).toBe(false);
+  });
+});
+
+describe('database URL validation', () => {
+  it('rejects placeholder or unparseable DATABASE_URL strings and accepts valid postgres URLs', () => {
+    expect(isValidPostgresUrl(undefined)).toBe(false);
+    expect(isValidPostgresUrl('')).toBe(false);
+    expect(isValidPostgresUrl('MY_DATABASE_URL')).toBe(false);
+    expect(isValidPostgresUrl('base')).toBe(false);
+    expect(isValidPostgresUrl('postgresql://user:pass@base:5432/postgres')).toBe(false);
+    expect(isValidPostgresUrl('postgres://postgres:secret@db.example.supabase.co:5432/postgres')).toBe(
+      true
+    );
   });
 });

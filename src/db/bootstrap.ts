@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { db } from './index.ts';
+import { db, verifyOrFallbackDatabaseConnection } from './index.ts';
 
 let initializedPromise: Promise<void> | null = null;
 
@@ -241,11 +241,15 @@ export async function ensureSchemaInitialized(): Promise<void> {
     return initializedPromise;
   }
   initializedPromise = (async () => {
+    await verifyOrFallbackDatabaseConnection();
     await db.execute(sql`CREATE EXTENSION IF NOT EXISTS pgcrypto;`).catch(() => {});
     for (const statement of DDL_STATEMENTS) {
       await db.execute(sql.raw(statement));
     }
-  })();
+  })().catch((err) => {
+    initializedPromise = null;
+    throw err;
+  });
   return initializedPromise;
 }
 
